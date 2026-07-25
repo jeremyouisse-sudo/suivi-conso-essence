@@ -309,8 +309,14 @@ function controlerLot(lignes, v, mode, kmDepart){
   return lignes;
 }
 
+/* aller-retour minimal pour vérifier qu'une clé fonctionne */
+async function tester(){
+  await appeler(MODELE_POMPE, [{type:"text", text:"ok"}], 1);
+  return true;
+}
+
 window.L = {
-  COTE_PHOTO, MODELE_POMPE, MODELE_CARNET,
+  COTE_PHOTO, MODELE_POMPE, MODELE_CARNET, tester,
   comprimer, dateDuFichier, lirePlein, lirePageCarnet,
   analyserTexte, analyserCsv, controlerLot, normDate
 };

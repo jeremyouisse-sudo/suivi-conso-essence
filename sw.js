@@ -1,5 +1,5 @@
 /* Cache de l'application. Les appels au modèle ne passent jamais par ici. */
-const CACHE = "carnet-pleins-v2";
+const CACHE = "carnet-pleins-v3";
 const FICHIERS = ["./","./index.html","./tdb.js","./donnees.js","./lecture.js","./app.js",
   "./manifest.json","./icon-192.png","./icon-512.png","./icon-180.png"];
 self.addEventListener("install", e =>

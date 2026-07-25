@@ -595,11 +595,93 @@ async function rendreReglages(){
   $("#statPlace").textContent = p.utilise > 1048576 ? D.fmt(p.utilise/1048576,1)+" Mo" : D.fmt(p.utilise/1024,0)+" ko";
   const ds = D.etat.reglages.derniereSauvegarde;
   $("#statSauvegarde").textContent = ds ? D.fdate(ds) : "jamais";
+  const c = D.etat.reglages.cle;
+  if($("#etatCle") && !$("#etatCle").textContent)
+    etatCle(c ? "Clé en place, terminant par " + fin4(c) + "." : "Aucune clé. Saisie manuelle des valeurs.",
+            c ? "attente" : "");
 }
+/* ── la clé : coller, afficher, vérifier ── */
+function nettoyerCle(s){
+  /* une clé collée traîne souvent des espaces, des retours à la ligne,
+     ou des guillemets si elle vient d'une note */
+  return (s || "").replace(/[\s"'`]/g, "");
+}
+function formeCle(c){
+  if(!c) return {ok:false, msg:""};
+  if(!c.startsWith("sk-ant-")) return {ok:false, msg:"Une clé Anthropic commence par sk-ant-. Vérifiez ce qui a été collé."};
+  if(c.length < 40) return {ok:false, msg:"Cette clé semble tronquée : " + c.length + " caractères seulement."};
+  return {ok:true, msg:""};
+}
+function etatCle(txt, cls){
+  const e = $("#etatCle");
+  e.textContent = txt;
+  e.className = "etat-cle" + (cls ? " " + cls : "");
+}
+function fin4(c){ return "•••• " + c.slice(-4); }
+
+$("#btnOeil")?.addEventListener("click", ()=>{
+  const i = $("#iCle"), b = $("#btnOeil");
+  const cache = i.type === "password";
+  i.type = cache ? "text" : "password";
+  b.setAttribute("aria-pressed", String(cache));
+  b.setAttribute("aria-label", cache ? "Masquer la clé" : "Afficher la clé");
+});
+
+$("#btnColler")?.addEventListener("click", async ()=>{
+  try{
+    const t = nettoyerCle(await navigator.clipboard.readText());
+    if(!t){ etatCle("Le presse-papier est vide.", "ko"); return; }
+    $("#iCle").value = t;
+    const f = formeCle(t);
+    etatCle(f.ok ? "Collée, " + t.length + " caractères. Enregistrez, puis testez." : f.msg, f.ok ? "attente" : "ko");
+  }catch(err){
+    etatCle("Le navigateur refuse l'accès au presse-papier. Appui long dans le champ, puis Coller.", "ko");
+  }
+});
+
 $("#btnCle")?.addEventListener("click", async ()=>{
-  D.etat.reglages.cle = $("#iCle").value.trim();
+  const c = nettoyerCle($("#iCle").value);
+  $("#iCle").value = c;
+  if(!c){
+    D.etat.reglages.cle = "";
+    await D.sauverReglages();
+    etatCle("Clé retirée. L'application marche toujours, en saisie manuelle.", "attente");
+    return;
+  }
+  const f = formeCle(c);
+  if(!f.ok){ etatCle(f.msg, "ko"); dire(f.msg, true); return; }
+  D.etat.reglages.cle = c;
   await D.sauverReglages();
+  etatCle("Clé enregistrée, terminant par " + fin4(c) + ". Testez-la pour être sûr.", "attente");
   dire("Clé enregistrée.");
+});
+
+$("#btnTester")?.addEventListener("click", async ()=>{
+  const c = nettoyerCle($("#iCle").value);
+  if(!c){ etatCle("Collez d'abord une clé.", "ko"); return; }
+  const b = $("#btnTester");
+  b.disabled = true;
+  b.innerHTML = '<span class="spin"></span>Essai';
+  const memoire = D.etat.reglages.cle;
+  D.etat.reglages.cle = c;
+  try{
+    /* un aller-retour minuscule : quelques tokens, coût négligeable */
+    await L.tester();
+    D.etat.reglages.cle = c;
+    await D.sauverReglages();
+    etatCle("La clé fonctionne. Terminant par " + fin4(c) + ".", "ok");
+    dire("La clé fonctionne. La lecture des photos est disponible.");
+  }catch(err){
+    D.etat.reglages.cle = memoire;
+    const m = /Failed to fetch|NetworkError/i.test(err.message)
+      ? "Pas de réseau, ou la clé n'autorise pas l'appel depuis un navigateur."
+      : err.message;
+    etatCle(m, "ko");
+    dire(m, true);
+  }finally{
+    b.disabled = false;
+    b.textContent = "Tester la clé";
+  }
 });
 
 function telecharger(contenu, nom, type){
