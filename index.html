@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142B33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Carnet de pleins</title>
+<style>
+:root{
+  --fond:#1C3A44;--fond2:#142B33;--lift:#24454F;
+  --ivoire:#EBE4D3;--ivoire2:#DCD3BD;--ligne:#CBC1A9;
+  --encre:#26231E;--doux:#7C7364;
+  --ambre:#E0A33C;--rouge:#C0492F;--vert:#4E8B62;--chrome:#8A9698;
+  --disp:'Roboto Condensed','Arial Narrow',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{background:var(--fond);color:var(--ivoire);font-family:'Roboto',system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.45;padding-bottom:calc(78px + env(safe-area-inset-bottom));overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ambre);outline-offset:2px}
+
+.topbar{position:sticky;top:0;z-index:20;background:var(--fond2);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:flex-end;
+  justify-content:space-between;gap:12px;border-bottom:1px solid rgba(138,150,152,.28)}
+.sur{font-family:var(--disp);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--chrome);display:block}
+.topbar h1{font-family:var(--disp);font-size:19px;font-weight:700;letter-spacing:.04em;
+  margin:1px 0 0;text-transform:uppercase}
+.icon-btn{background:none;border:1px solid rgba(138,150,152,.4);border-radius:50%;width:38px;height:38px;
+  flex:0 0 38px;color:var(--chrome);font-size:16px;display:grid;place-items:center;cursor:pointer}
+
+#tdb{position:relative;width:100%;overflow:hidden;background:var(--fond2)}
+#tdb svg{display:block;width:100%;height:auto}
+.odo{position:absolute;display:flex;font-family:var(--disp);font-weight:700;align-items:stretch;justify-content:center}
+.odo-d{overflow:hidden;border-radius:1px}
+.odo-s{display:flex;flex-direction:column;transition:transform .72s cubic-bezier(.26,.86,.3,1)}
+.odo-s>b{display:grid;place-items:center;font-variant-numeric:tabular-nums;line-height:1}
+@media (prefers-reduced-motion:reduce){.odo-s{transition:none}}
+
+main{padding:16px 14px 30px;max-width:620px;margin:0 auto}
+.reservoir{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.reservoir .bar{flex:1;height:5px;border-radius:3px;background:rgba(0,0,0,.28);overflow:hidden}
+.reservoir .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rouge),var(--ambre));width:50%;transition:width .2s}
+.reservoir span{font-family:var(--disp);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--chrome)}
+.odoHint{font-size:12.5px;color:rgba(232,225,208,.55);text-align:center;margin:8px 0 0}
+
+.carte{background:var(--ivoire);color:var(--encre);border-radius:10px;padding:15px;margin-bottom:14px;
+  box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.carte-t{font-family:var(--disp);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--doux);margin:0 0 11px;font-weight:700}
+
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shot{position:relative;aspect-ratio:4/3;border-radius:7px;overflow:hidden;border:1px dashed var(--ligne);
+  background:var(--ivoire2);display:grid;place-items:center;text-align:center;padding:8px}
+.shot.rempli{border-style:solid;border-color:var(--encre)}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot-lbl{position:relative;z-index:2;font-family:var(--disp);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--doux)}
+.shot.rempli .shot-lbl{position:absolute;bottom:0;left:0;right:0;padding:5px;background:rgba(23,24,26,.82);color:var(--ivoire)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+label.faux-btn{display:block;text-align:center;padding:11px;border-radius:7px;cursor:pointer;
+  font-family:var(--disp);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  background:var(--ivoire2);color:var(--encre)}
+label.faux-btn input{display:none}
+
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:7px;cursor:pointer;
+  font-family:var(--disp);font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.btn-amber{background:var(--ambre);color:#20180A}
+.btn-ink{background:var(--encre);color:var(--ivoire)}
+.btn-ghost{background:transparent;color:var(--encre);border:1px solid var(--encre)}
+.btn-danger{background:transparent;color:var(--rouge);border:1px solid var(--rouge)}
+.btn-sm{padding:10px;font-size:12px;letter-spacing:.12em}
+.btn[disabled]{opacity:.42;cursor:default}
+.btn+.btn{margin-top:9px}
+main>.btn-ghost{color:var(--ivoire);border-color:rgba(232,225,208,.35)}
+
+.rows{border-top:1px solid var(--ivoire2)}
+.row{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ivoire2);padding:11px 2px}
+.row label{flex:1;font-family:var(--disp);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--doux)}
+.row input{width:8.2em;text-align:right;background:none;border:0;border-bottom:2px solid var(--encre);
+  padding:2px 4px;font-family:var(--disp);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.row input::placeholder{color:rgba(38,35,31,.25)}
+.row .suf{font-family:var(--disp);font-size:11px;letter-spacing:.1em;color:var(--doux);width:2.4em}
+.row.calc input{border-bottom-style:dotted;color:var(--doux)}
+.note-date{margin:8px 2px 0;font-size:12.5px;color:var(--doux);min-height:1.2em}
+.note-date b{font-family:var(--disp);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--encre);margin-right:6px}
+
+.switch{display:flex;align-items:center;gap:12px;padding:13px 2px 2px;cursor:pointer}
+.switch-txt{flex:1}
+.switch-txt b{display:block;font-family:var(--disp);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.switch-txt small{color:var(--doux);font-size:12px;line-height:1.35;display:block}
+.switch-box{width:50px;height:28px;border-radius:14px;flex:0 0 50px;background:var(--ivoire2);
+  border:1px solid var(--ligne);position:relative;transition:background .18s}
+.switch-box::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;
+  background:var(--encre);transition:transform .18s}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch input:checked+.switch-box{background:var(--ambre);border-color:#8A6524}
+.switch input:checked+.switch-box::after{transform:translateX(22px)}
+
+.flag{display:flex;gap:9px;align-items:flex-start;border-left:3px solid var(--ambre);
+  background:rgba(224,163,60,.14);padding:9px 12px;border-radius:0 6px 6px 0;font-size:13.5px;
+  margin-top:10px;color:var(--encre)}
+.flag.rouge{border-color:var(--rouge);background:rgba(192,73,47,.13)}
+.flag b{font-family:var(--disp);letter-spacing:.08em;text-transform:uppercase;font-size:11px;flex:0 0 auto}
+
+.fiche{background:var(--ivoire);color:var(--encre);border-radius:10px;margin-bottom:10px;overflow:hidden;
+  box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.fiche.actif{box-shadow:0 0 0 2px var(--ambre),0 6px 16px rgba(0,0,0,.2)}
+.fiche.att{box-shadow:0 0 0 2px var(--ambre),0 6px 16px rgba(0,0,0,.2)}
+.fiche.ko{box-shadow:0 0 0 2px var(--rouge),0 6px 16px rgba(0,0,0,.2)}
+.fiche.off{opacity:.45}
+.f-tete{display:flex;align-items:center;gap:11px;padding:12px 14px;cursor:pointer}
+.f-num{font-family:var(--disp);font-size:11px;color:var(--doux);width:20px;flex:0 0 20px}
+.f-date{font-family:var(--disp);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
+.f-km{font-family:var(--disp);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.f-c{margin-left:auto;text-align:right;flex:0 0 auto;font-family:var(--disp);font-weight:700;font-variant-numeric:tabular-nums}
+.f-c b{font-size:24px;display:block;line-height:1}
+.f-c span{font-size:9.5px;letter-spacing:.14em;color:var(--doux);text-transform:uppercase}
+.tag{display:inline-block;font-family:var(--disp);font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+  padding:2px 7px;border-radius:3px;background:var(--ambre);color:#20180A;margin-left:7px;vertical-align:2px}
+.tag.gris{background:var(--ivoire2);color:var(--doux)}
+.f-corps{padding:0 14px 14px;border-top:1px solid var(--ivoire2)}
+.detail{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--ivoire2);font-size:14px}
+.detail span:first-child{color:var(--doux)}
+.detail span:last-child{font-family:var(--disp);font-weight:700;font-variant-numeric:tabular-nums;font-size:16px}
+.preuves{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.preuves img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid var(--encre)}
+.f-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.f-actions .btn{margin-top:0}
+.brut{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--doux);background:var(--ivoire2);
+  padding:6px 8px;border-radius:4px;margin:10px 0 9px;word-break:break-all}
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:4px}
+.ch label{display:block;font-family:var(--disp);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--doux);margin-bottom:3px}
+.ch input{width:100%;padding:8px;border:1px solid var(--ligne);border-radius:5px;background:#fff;
+  font-family:var(--disp);font-size:17px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.jg{background:var(--lift);border-radius:10px;padding:13px;border:1px solid rgba(138,150,152,.22)}
+.jg-l{font-family:var(--disp);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--chrome);display:block;margin-bottom:5px}
+.jg-v{font-family:var(--disp);font-size:28px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.jg-v em{font-style:normal;font-size:12.5px;color:var(--chrome);margin-left:3px}
+.jg.large{grid-column:1/-1}
+.jg.large .jg-v{font-size:42px;color:var(--ambre)}
+svg.graphe{width:100%;height:auto;display:block;margin-top:6px;overflow:visible}
+
+.sources{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.src{background:var(--lift);border:1px solid rgba(138,150,152,.28);border-radius:9px;padding:11px 6px;
+  text-align:center;cursor:pointer;color:var(--ivoire)}
+.src[aria-pressed="true"]{border-color:var(--ambre);background:#2C3E33}
+.src b{display:block;font-family:var(--disp);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+.src span{font-size:19px;line-height:1}
+.src[aria-pressed="true"] b{color:var(--ambre)}
+textarea{width:100%;min-height:150px;border:1px solid var(--ligne);border-radius:7px;padding:11px;
+  background:#fff;color:var(--encre);font-family:ui-monospace,monospace;font-size:13px;line-height:1.6;resize:vertical}
+.radios{display:flex;flex-direction:column;gap:8px;margin:4px 0 0}
+.radios label{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.4}
+.radios input{margin-top:3px;flex:0 0 auto}
+.resume{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.past{background:var(--lift);border:1px solid rgba(138,150,152,.24);border-radius:100px;padding:5px 12px;font-size:12.5px}
+.past b{font-family:var(--disp);font-size:15px;font-weight:700;margin-right:4px}
+.past.ok b{color:var(--vert)}.past.att b{color:var(--ambre)}.past.ko b{color:#E4705A}
+
+.champ{margin-bottom:14px}
+.champ label{display:block;font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--doux);margin-bottom:5px}
+.champ input,.champ select{width:100%;padding:11px;border:1px solid var(--ligne);border-radius:6px;
+  background:#fff;color:var(--encre);font-size:15px}
+.champ small{display:block;color:var(--doux);font-size:12.5px;margin-top:5px;line-height:1.4}
+.deuxChamps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.petit{font-size:12.5px;color:rgba(232,225,208,.6);line-height:1.5;margin:12px 4px 0;text-align:center}
+.vide{text-align:center;padding:44px 20px;color:rgba(232,225,208,.6)}
+.vide h2{font-family:var(--disp);font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:var(--ivoire);margin:0 0 8px}
+.vide p{margin:0;font-size:14px}
+
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
+  background:var(--fond2);border-top:1px solid rgba(138,150,152,.28);padding-bottom:env(safe-area-inset-bottom)}
+.tab{background:none;border:0;padding:12px 4px 14px;cursor:pointer;font-family:var(--disp);font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--chrome);position:relative}
+.tab[aria-selected="true"]{color:var(--ambre)}
+.tab[aria-selected="true"]::before{content:"";position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--ambre)}
+.tab-pic{display:block;font-size:18px;line-height:1;margin-bottom:3px}
+
+#toast{position:fixed;left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:60;
+  background:var(--encre);color:var(--ivoire);padding:13px 15px;border-radius:8px;font-size:14px;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);border-left:3px solid var(--ambre);
+  transform:translateY(160%);transition:transform .26s;max-width:592px;margin:0 auto;pointer-events:none}
+#toast.on{transform:translateY(0)}
+#toast.err{border-left-color:var(--rouge)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(32,24,10,.3);border-top-color:#20180A;
+  border-radius:50%;animation:t .7s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes t{to{transform:rotate(360deg)}}
+
+#rappel{background:var(--ambre);color:#20180A;padding:11px 14px;display:flex;align-items:center;gap:10px;font-size:13.5px}
+#rappel button{background:#20180A;color:var(--ambre);border:0;border-radius:5px;padding:7px 11px;
+  font-family:var(--disp);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;cursor:pointer;flex:0 0 auto}
+#rappel button.plat{background:none;color:#20180A;text-decoration:underline;padding:7px 2px}
+
+/* onboarding */
+#onboarding{padding:0 0 40px}
+.onb-tete{background:var(--fond2);padding:calc(22px + env(safe-area-inset-top)) 18px 18px;text-align:center}
+.onb-tete h1{font-family:var(--disp);font-size:23px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:4px 0 0}
+#onbApercu{width:100%}
+#onbApercu svg{display:block;width:100%;height:auto}
+.choixT{display:block;width:100%;text-align:left;background:var(--lift);border:1px solid rgba(138,150,152,.28);
+  border-radius:8px;padding:10px 12px;margin-bottom:7px;color:var(--ivoire);cursor:pointer}
+.choixT[aria-pressed="true"]{border-color:var(--ambre);background:#2C3E33}
+.choixT b{display:block;font-family:var(--disp);font-size:14px;letter-spacing:.04em}
+.choixT span{display:block;font-size:11.5px;color:var(--chrome)}
+.choixT[aria-pressed="true"] b{color:var(--ambre)}
+.teintes{display:flex;gap:9px;flex-wrap:wrap}
+.pastilleC{width:34px;height:34px;border-radius:50%;border:2px solid rgba(138,150,152,.3);padding:0;cursor:pointer}
+.pastilleC[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--fond),0 0 0 3px var(--ambre)}
+</style>
+</head>
+<body>
+
+<!-- ══════════ ONBOARDING ══════════ -->
+<section id="onboarding" hidden>
+  <div class="onb-tete">
+    <span class="sur">Bienvenue</span>
+    <h1>Votre voiture</h1>
+  </div>
+  <div id="onbApercu"></div>
+  <main>
+    <div class="carte">
+      <p class="carte-t">Comment vous l'appelez</p>
+      <div class="champ">
+        <input type="text" id="onbNom" placeholder="La coccinelle" autocomplete="off">
+        <small>Le nom que vous lui donnez, pas celui du constructeur.</small>
+      </div>
+      <div class="deuxChamps">
+        <div class="champ">
+          <label for="onbCarburant">Carburant</label>
+          <select id="onbCarburant">
+            <option>SP98</option><option>SP95</option><option>SP95-E10</option>
+            <option>E85</option><option>Gazole</option><option>GPL</option>
+          </select>
+        </div>
+        <div class="champ">
+          <label for="onbReservoir">Réservoir</label>
+          <input type="text" inputmode="decimal" id="onbReservoir" value="40">
+        </div>
+      </div>
+      <div class="deuxChamps">
+        <div class="champ">
+          <label for="onbChiffres">Chiffres au compteur</label>
+          <select id="onbChiffres"><option value="5">5</option><option value="6" selected>6</option></select>
+          <small>Un compteur à 5 chiffres repart de zéro à 100 000.</small>
+        </div>
+        <div class="champ">
+          <label for="onbUnite">Unité</label>
+          <select id="onbUnite"><option value="km">km</option><option value="mi">miles</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="carte">
+      <p class="carte-t">Son tableau de bord</p>
+      <div id="onbChoix"></div>
+      <p class="carte-t" style="margin-top:14px">Sa teinte</p>
+      <div class="teintes" id="onbTeintes"></div>
+    </div>
+
+    <button class="btn btn-amber" id="onbValider">Entrer au garage</button>
+  </main>
+</section>
+
+<!-- ══════════ APPLICATION ══════════ -->
+<div id="appli" hidden>
+
+<header class="topbar">
+  <div>
+    <span class="sur" id="sur">Nouveau plein</span>
+    <h1 id="nomVehicule">—</h1>
+  </div>
+  <button class="icon-btn" id="btnGarage" aria-label="Mon garage">🚗</button>
+</header>
+
+<div id="rappel" hidden>
+  <span id="rappelTxt"></span>
+  <button id="rappelBtn">Sauvegarder</button>
+  <button class="plat" id="rappelNon">Plus tard</button>
+</div>
+
+<div id="tdb"></div>
+
+<main>
+
+<!-- ── PLEIN ── -->
+<section id="vue-plein" class="vue">
+  <div class="reservoir"><span>Réservoir</span><div class="bar"><i id="niveau"></i></div></div>
+  <p class="odoHint" id="odoHint"></p>
+
+  <div class="carte">
+    <p class="carte-t">Les deux photos</p>
+    <div class="shots">
+      <div class="shot" id="shotCompteur"><span class="shot-lbl">Compteur</span></div>
+      <div class="shot" id="shotPompe"><span class="shot-lbl">Pompe</span></div>
+    </div>
+    <div class="deux">
+      <label class="faux-btn">Compteur<input type="file" accept="image/*" id="fCompteurG"></label>
+      <label class="faux-btn">Pompe<input type="file" accept="image/*" id="fPompeG"></label>
+    </div>
+    <div class="deux">
+      <label class="faux-btn">📷 Compteur<input type="file" accept="image/*" capture="environment" id="fCompteurA"></label>
+      <label class="faux-btn">📷 Pompe<input type="file" accept="image/*" capture="environment" id="fPompeA"></label>
+    </div>
+    <button class="btn btn-ink btn-sm" id="btnLire" style="margin-top:10px">Lire les photos</button>
+    <div id="zoneDoute"></div>
+  </div>
+
+  <div class="carte">
+    <p class="carte-t">Le relevé</p>
+    <div class="rows">
+      <div class="row"><label for="iDate">Date</label><input type="date" id="iDate" style="width:9.4em"><span class="suf"></span></div>
+      <div class="row"><label for="iKm">Compteur</label><input type="text" inputmode="numeric" id="iKm" placeholder="0"><span class="suf">km</span></div>
+      <div class="row"><label for="iLitres">Litres</label><input type="text" inputmode="decimal" id="iLitres" placeholder="0,00"><span class="suf">L</span></div>
+      <div class="row"><label for="iPrix">Prix au litre</label><input type="text" inputmode="decimal" id="iPrix" placeholder="—"><span class="suf">€</span></div>
+      <div class="row calc"><label for="iTotal">Total payé</label><input type="text" inputmode="decimal" id="iTotal" placeholder="—"><span class="suf">€</span></div>
+    </div>
+    <p class="note-date" id="noteDate"></p>
+    <label class="switch">
+      <span class="switch-txt"><b>Plein complet</b>
+        <small>À décocher si vous n'avez pas rempli jusqu'au bord. La consommation se calcule d'un plein complet au suivant.</small></span>
+      <input type="checkbox" id="iPlein" checked><span class="switch-box"></span>
+    </label>
+    <div id="zoneControle"></div>
+    <button class="btn btn-amber" id="btnEnregistrer" style="margin-top:13px">Enregistrer le plein</button>
+  </div>
+</section>
+
+<!-- ── CARNET ── -->
+<section id="vue-carnet" class="vue" hidden><div id="listeCarnet"></div></section>
+
+<!-- ── CHIFFRES ── -->
+<section id="vue-chiffres" class="vue" hidden><div id="zoneChiffres"></div></section>
+
+<!-- ── IMPORT ── -->
+<section id="vue-import" class="vue" hidden>
+  <div class="sources">
+    <button class="src" data-s="texte" aria-pressed="true"><span>📝</span><b>Notes</b></button>
+    <button class="src" data-s="photo"><span>📷</span><b>Carnet papier</b></button>
+    <button class="src" data-s="fichier"><span>📊</span><b>Tableur</b></button>
+  </div>
+
+  <div class="carte panneauSrc" data-s="texte">
+    <p class="carte-t">Collez vos notes</p>
+    <textarea id="txtNotes" spellcheck="false" placeholder="12/03/22 - 45280 km - 32,4 L - 58,20 €&#10;14 avril 2022 : 45631 km, 30 L, 1,72 €/L"></textarea>
+    <button class="btn btn-ink btn-sm" id="btnAnalyserTexte" style="margin-top:10px">Analyser ce texte</button>
+    <small style="display:block;color:var(--doux);font-size:12.5px;margin-top:9px;line-height:1.5">
+      L'analyse se fait sur le téléphone, sans rien envoyer et sans coût.</small>
+  </div>
+
+  <div class="carte panneauSrc" data-s="photo" hidden>
+    <p class="carte-t">Photographiez les pages</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px">
+      Une photo par page, bien à plat, sans ombre portée. L'écriture manuscrite passe par un modèle plus solide
+      que la lecture d'une pompe : comptez environ un centime par page, une seule fois.</p>
+    <label class="faux-btn" style="background:var(--encre);color:var(--ivoire)">Choisir les pages
+      <input type="file" accept="image/*" multiple id="fPages"></label>
+    <p id="etatPages" style="font-size:13px;color:var(--doux);margin:10px 0 0;text-align:center"></p>
+  </div>
+
+  <div class="carte panneauSrc" data-s="fichier" hidden>
+    <p class="carte-t">Ouvrez votre fichier</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px">
+      Fichier CSV, exporté depuis Excel ou Google Sheets. Les colonnes sont reconnues sur le téléphone,
+      sans appel au modèle et sans coût.</p>
+    <label class="faux-btn" style="background:var(--encre);color:var(--ivoire)">Choisir un fichier
+      <input type="file" accept=".csv,text/csv,text/plain" id="fCsv"></label>
+  </div>
+
+  <div class="carte">
+    <p class="carte-t">Vos kilométrages, c'est quoi ?</p>
+    <div class="radios">
+      <label><input type="radio" name="lotMode" value="compteur" checked>
+        <span><b>Le relevé au compteur.</b> Le nombre affiché sur le tableau de bord au moment du plein.</span></label>
+      <label><input type="radio" name="lotMode" value="distance">
+        <span><b>La distance parcourue.</b> Les kilomètres faits depuis le plein précédent.</span></label>
+    </div>
+    <div class="champ" id="lotDepart" hidden style="margin-top:12px">
+      <label for="lotKmDepart">Kilométrage au compteur avant le premier relevé</label>
+      <input type="text" inputmode="numeric" id="lotKmDepart" placeholder="0">
+    </div>
+  </div>
+
+  <div id="lotSortie"></div>
+</section>
+
+<!-- ── GARAGE ── -->
+<section id="vue-garage" class="vue" hidden><div id="listeGarage"></div></section>
+
+<!-- ── RÉGLAGES ── -->
+<section id="vue-reglages" class="vue" hidden>
+  <div class="carte">
+    <p class="carte-t">Lecture automatique des photos</p>
+    <div class="champ">
+      <label for="iCle">Clé API Anthropic</label>
+      <input type="password" id="iCle" placeholder="sk-ant-..." autocomplete="off">
+      <small>Elle reste sur ce téléphone et n'est envoyée qu'à Anthropic. Environ 0,3 centime par plein.
+        Sans clé, l'application marche entièrement : vous tapez les valeurs à la main.</small>
+    </div>
+    <button class="btn btn-ink btn-sm" id="btnCle">Enregistrer la clé</button>
+  </div>
+
+  <div class="carte">
+    <p class="carte-t">Vos données</p>
+    <div class="detail"><span>Voitures</span><span id="statVehicules">0</span></div>
+    <div class="detail"><span>Pleins enregistrés</span><span id="statPleins">0</span></div>
+    <div class="detail"><span>Photos en attente de contrôle</span><span id="statPhotos">0</span></div>
+    <div class="detail"><span>Place occupée</span><span id="statPlace">—</span></div>
+    <div class="detail"><span>Dernière sauvegarde</span><span id="statSauvegarde">jamais</span></div>
+    <button class="btn btn-amber btn-sm" id="btnSauver" style="margin-top:13px">Sauvegarder le carnet</button>
+    <button class="btn btn-ghost btn-sm" id="btnRestaurer">Restaurer une sauvegarde</button>
+    <input type="file" accept=".json,application/json" id="fRestaurer" hidden>
+    <button class="btn btn-ghost btn-sm" id="btnCsv">Exporter en CSV</button>
+    <button class="btn btn-danger btn-sm" id="btnVider" style="margin-top:13px">Tout effacer</button>
+  </div>
+
+  <div class="carte">
+    <p class="carte-t">Bon à savoir</p>
+    <p style="font-size:13.5px;color:var(--doux);margin:0;line-height:1.55">
+      Le carnet vit dans ce navigateur. Si vous effacez les données de navigation, il part avec.
+      La sauvegarde télécharge un fichier que vous pouvez ranger ailleurs : c'est la seule protection qui tienne.
+    </p>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabbar" role="tablist">
+  <button class="tab" role="tab" data-vue="plein" aria-selected="true"><span class="tab-pic">⛽</span>Plein</button>
+  <button class="tab" role="tab" data-vue="carnet"><span class="tab-pic">📖</span>Carnet</button>
+  <button class="tab" role="tab" data-vue="chiffres"><span class="tab-pic">📊</span>Chiffres</button>
+  <button class="tab" role="tab" data-vue="reglages"><span class="tab-pic">⚙</span>Réglages</button>
+</nav>
+
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="tdb.js"></script>
+<script src="donnees.js"></script>
+<script src="lecture.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

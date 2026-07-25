@@ -1,0 +1,11 @@
+{
+  "name":"Carnet de pleins","short_name":"Pleins",
+  "description":"Relevés d'essence, consommation et budget pour voitures de collection.",
+  "lang":"fr","start_url":"./index.html","scope":"./","display":"standalone",
+  "orientation":"portrait","background_color":"#1C3A44","theme_color":"#142B33",
+  "icons":[
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
